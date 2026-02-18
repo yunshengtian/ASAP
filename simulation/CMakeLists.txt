@@ -13,7 +13,7 @@ add_definitions(
   -D_CRT_SECURE_NO_WARNINGS
 )
 if(UNIX)
-  set(GCC_COVERAGE_COMPILE_FLAGS "-Wno-format")
+  set(GCC_COVERAGE_COMPILE_FLAGS "-Wno-format -Wno-template-body")
   add_definitions(${GCC_COVERAGE_COMPILE_FLAGS})
 endif()
 

@@ -6,6 +6,31 @@ plan_sequence/generator/network/*.pt
 *.dae
 *.zip
 
+# CMake build artifacts
+simulation/CMakeCache.txt
+simulation/CMakeFiles/
+simulation/Makefile
+simulation/cmake_install.cmake
+simulation/_deps/
+simulation/externals/CMakeFiles/
+simulation/externals/Makefile
+simulation/externals/cmake_install.cmake
+simulation/externals/**/*.a
+simulation/externals/**/CMakeFiles/
+simulation/externals/**/Makefile
+simulation/externals/**/cmake_install.cmake
+simulation/externals/pugixml/pugixml.pc
+simulation/externals/glfw/tests/icon
+simulation/externals/glfw/tests/timeout
+simulation/opengl_viewer/CMakeFiles/
+simulation/opengl_viewer/Makefile
+simulation/opengl_viewer/cmake_install.cmake
+simulation/opengl_viewer/libopengl_viewer.a
+simulation/redmax/CMakeFiles/
+simulation/redmax/Makefile
+simulation/redmax/cmake_install.cmake
+simulation/redmax/redmax
+
 .vscode
 .DS_Store
 __MACOSX

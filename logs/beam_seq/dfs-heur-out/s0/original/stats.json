@@ -1,0 +1,1 @@
+{"success": true, "n_eval": 3, "n_gripper": 1, "sequence": ["1", "0", "3", "2"], "time": 86.69, "total_n_eval": 3, "stop_msg": "solution found"}

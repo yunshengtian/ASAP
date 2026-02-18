@@ -6,7 +6,10 @@ sys.path.append(project_base_dir)
 
 import numpy as np
 import random
-import torch
+try:
+    import torch as _torch
+except ImportError:
+    _torch = None
 import json
 import pickle
 import networkx as nx
@@ -51,7 +54,8 @@ class SequencePlanner:
     def seed(self, seed):
         random.seed(seed)
         np.random.seed(seed)
-        torch.manual_seed(seed)
+        if _torch is not None:
+            _torch.manual_seed(seed)
 
     def _simulate(self, part_move, parts_rest, parts_removed, pose, max_grippers, timeout=None, grasp_planner=None, optimizer='L-BFGS-B', debug=0, render=False):
         assert len(parts_rest) > 0

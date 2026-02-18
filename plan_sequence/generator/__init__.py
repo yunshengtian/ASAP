@@ -1,6 +1,11 @@
 from .random import RandomGenerator
 from .heuristic import HeuristicsVolumeGenerator, HeuristicsOutsidenessGenerator
-from .learning import LearningBasedGenerator
+try:
+    from .learning import LearningBasedGenerator
+    _learning_available = True
+except ImportError:
+    LearningBasedGenerator = None
+    _learning_available = False
 
 
 generators = {

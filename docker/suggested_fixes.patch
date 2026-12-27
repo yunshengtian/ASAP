@@ -1,0 +1,68 @@
+diff --git a/plan_sequence/planner/base.py b/plan_sequence/planner/base.py
+index 94180b7..7f7980e 100644
+--- a/plan_sequence/planner/base.py
++++ b/plan_sequence/planner/base.py
+@@ -217,8 +217,9 @@ class SequencePlanner:
+                         self._update_tree(tree, G, G_prime, self.n_eval, sim_info)
+ 
+                         if sim_info['feasible']:
+-                            if len(G_prime) == 2:
+-                                solution_found = True
++                            if len(G_prime) == 2 and early_term: # the last two parts must also come apart
++                                self._expand_leaf(tree, max_poses, pose_reuse, grasp_planner, optimizer, debug, render)
++                                solution_found = self.check_success(tree)[0]
+                             break
+ 
+                     if debug > 0:
+@@ -232,7 +233,8 @@ class SequencePlanner:
+                     stats = self.get_stats(tree)
+                     self.log(tree, stats, log_dir)
+             
+-            self._expand_leaf(tree, max_poses, pose_reuse, grasp_planner, optimizer, debug, render)
++            if not solution_found:
++                self._expand_leaf(tree, max_poses, pose_reuse, grasp_planner, optimizer, debug, render)
+             # self.plot_tree(tree)
+ 
+         except (Exception, KeyboardInterrupt) as e:
+diff --git a/plan_sequence/planner/random.py b/plan_sequence/planner/random.py
+index c072d17..d2083c3 100644
+--- a/plan_sequence/planner/random.py
++++ b/plan_sequence/planner/random.py
+@@ -120,7 +120,8 @@ class RandomSequencePlanner(SequencePlanner):
+ 
+         return fitness
+ 
+-    def plan(self, budget, max_grippers, max_poses=3, pose_reuse=0, early_term=False, timeout=None, debug=0, render=False):
++    def plan(self, budget, max_grippers, max_poses=3, pose_reuse=0, early_term=False, timeout=None,
++        plan_grasp=False, plan_arm=False, gripper_type=None, gripper_scale=None, optimizer=None, debug=0, render=False): # grasp options are not used
+         '''
+         Main planning function
+         Input:
+diff --git a/simulation/redmax/Body/Body.h b/simulation/redmax/Body/Body.h
+index 622a07c..ae2514c 100644
+--- a/simulation/redmax/Body/Body.h
++++ b/simulation/redmax/Body/Body.h
+@@ -85,7 +85,7 @@ public:
+ 
+     Body(Simulation* sim, Joint* joint, Matrix3 R_ji, Vector3 p_ji, dtype density);
+ 
+-    ~Body();
++    virtual ~Body();
+ 
+     // init body
+     void init();
+diff --git a/simulation/redmax/Simulation.cpp b/simulation/redmax/Simulation.cpp
+index 8ebf28e..d2da7ec 100644
+--- a/simulation/redmax/Simulation.cpp
++++ b/simulation/redmax/Simulation.cpp
+@@ -14,6 +14,10 @@
+ namespace redmax {
+ 
+ Simulation::~Simulation() {
++    _viewer.reset(); // the viewer still refers to the animators of the bodies
++    if (_robot)
++        for (auto body : _robot->_bodies)
++            delete body;
+ }
+ 
+ /******************************************* Forward Dynamics ************************************************/
